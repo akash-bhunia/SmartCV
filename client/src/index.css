@@ -1,0 +1,236 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    letter-spacing: -0.015em;
+  }
+}
+
+.a4-sheet {
+  width: 210mm;
+  min-height: 297mm;
+  background: #ffffff;
+  color: #0f172a;
+  box-sizing: border-box;
+  position: relative;
+}
+
+.a4-page-break-guide {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 297mm;
+  border-top: 1.5px dashed #94a3b8;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.a4-page-break-label {
+  position: absolute;
+  right: 12px;
+  top: -10px;
+  background: #f1f5f9;
+  color: #475569;
+  font-size: 10px;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+
+#smartcv-print-root {
+  display: none;
+}
+
+@layer base {
+  input,
+  textarea,
+  select {
+    user-select: text;
+    -webkit-user-select: text;
+    pointer-events: auto;
+    color: #0f172a;
+    background-color: #f8fafc;
+    caret-color: #4f46e5;
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: #64748b;
+    opacity: 1;
+  }
+
+  input::selection,
+  textarea::selection,
+  select::selection {
+    background-color: #c7d2fe;
+    color: #0f172a;
+  }
+
+  select option {
+    background-color: #ffffff;
+    color: #0f172a;
+  }
+
+  .dark input,
+  .dark textarea,
+  .dark select {
+    color-scheme: dark;
+    color: #f8fafc;
+    background-color: #1e293b;
+    caret-color: #818cf8;
+    -webkit-text-fill-color: #f8fafc;
+  }
+
+  .dark input::placeholder,
+  .dark textarea::placeholder {
+    color: #94a3b8;
+    opacity: 1;
+    -webkit-text-fill-color: #94a3b8;
+  }
+
+  .dark input::selection,
+  .dark textarea::selection,
+  .dark select::selection {
+    background-color: #4338ca;
+    color: #ffffff;
+    -webkit-text-fill-color: #ffffff;
+  }
+
+  .dark select option {
+    background-color: #0f172a;
+    color: #f8fafc;
+  }
+
+  .dark input:-webkit-autofill,
+  .dark input:-webkit-autofill:hover,
+  .dark input:-webkit-autofill:focus,
+  .dark textarea:-webkit-autofill,
+  .dark textarea:-webkit-autofill:hover,
+  .dark textarea:-webkit-autofill:focus {
+    -webkit-text-fill-color: #f8fafc;
+    caret-color: #818cf8;
+    -webkit-box-shadow: 0 0 0px 1000px #1e293b inset;
+    transition: background-color 5000s ease-in-out 0s;
+  }
+}
+
+@layer utilities {
+  .saas-scrollbar::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  .saas-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .saas-scrollbar::-webkit-scrollbar-thumb {
+    background: rgba(148, 163, 184, 0.35);
+    border-radius: 9999px;
+  }
+
+  .saas-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: rgba(148, 163, 184, 0.55);
+  }
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 8mm;
+  }
+
+  html,
+  body {
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+    overflow: visible !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .no-print,
+  .a4-page-break-guide,
+  .a4-page-break-label {
+    display: none !important;
+  }
+
+  body.smartcv-printing > *:not(#smartcv-print-root) {
+    display: none !important;
+  }
+
+  body.smartcv-printing #smartcv-print-root {
+    display: block !important;
+    position: static !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+  }
+
+  body:not(.smartcv-printing) #resume-a4-preview {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+    border: none !important;
+    background: #ffffff !important;
+    transform: none !important;
+  }
+
+  #smartcv-print-root .grid-cols-12,
+  #resume-a4-preview .grid-cols-12 {
+    display: grid !important;
+    grid-template-columns: repeat(12, minmax(0, 1fr)) !important;
+    min-height: 0 !important;
+  }
+
+  #smartcv-print-root .col-span-4,
+  #resume-a4-preview .col-span-4 {
+    grid-column: span 4 / span 4 !important;
+  }
+
+  #smartcv-print-root .col-span-8,
+  #resume-a4-preview .col-span-8 {
+    grid-column: span 8 / span 8 !important;
+  }
+
+  #smartcv-print-root aside,
+  #resume-a4-preview aside {
+    min-height: 0 !important;
+    padding: 12px !important;
+  }
+
+  #smartcv-print-root main,
+  #resume-a4-preview main {
+    min-height: 0 !important;
+    padding: 12px !important;
+  }
+
+  #smartcv-print-root section,
+  #resume-a4-preview section {
+    margin-bottom: 8px !important;
+  }
+
+  #smartcv-print-root li,
+  #resume-a4-preview li {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+}
