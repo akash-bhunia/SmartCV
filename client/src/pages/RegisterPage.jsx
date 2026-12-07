@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { useForm } from "react-hook-form";
@@ -26,7 +26,10 @@ const registerSchema = z.object({
 export default function RegisterPage() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const { user, status, error } = useSelector((state) => state.auth);
+
+  const { user, error } = useSelector((state) => state.auth);
+
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const {
     register,
@@ -51,11 +54,24 @@ export default function RegisterPage() {
   }, [dispatch]);
 
   const onSubmit = async (values) => {
-    reset({ name: "", email: "", password: "" });
+    if (isSubmitting) return;
 
-    const result = await dispatch(registerThunk(values));
-    if (registerThunk.fulfilled.match(result)) {
-      dispatch(addToast({ type: "success", message: "Account created!" }));
+    reset({ name: "", email: "", password: "" });
+    setIsSubmitting(true);
+
+    try {
+      const result = await dispatch(registerThunk(values));
+
+      if (registerThunk.fulfilled.match(result)) {
+        dispatch(
+          addToast({
+            type: "success",
+            message: "Account created!",
+          }),
+        );
+      }
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -64,25 +80,20 @@ export default function RegisterPage() {
 
   return (
     <div className="min-h-screen w-full overflow-x-hidden bg-[#060a14] text-slate-100 lg:grid lg:grid-cols-2">
-      {/* Product Introduction & Workspace Preview */}
       <div className="hidden lg:contents">
         <AuthShowcasePanel mode="register" />
       </div>
 
-      {/* Right Registration Form Panel */}
       <main className="relative flex min-h-screen flex-col items-center justify-center px-4 py-8 sm:px-6 lg:px-10 xl:px-14">
-        {/* Subtle Radial Accent */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(124,58,237,0.12),transparent_55%)]"
         />
 
-        {/* Mobile / Tablet Compact Header */}
         <div className="relative z-10 w-full max-w-md lg:hidden">
           <AuthShowcasePanel mode="register" />
         </div>
 
-        {/* Form Card */}
         <div className="relative z-10 w-full max-w-md rounded-2xl border border-slate-800/90 bg-slate-900/90 p-7 shadow-2xl shadow-black/50 backdrop-blur-xl sm:p-9">
           <div className="mb-6 flex items-center justify-between gap-2">
             <Link
@@ -92,10 +103,12 @@ export default function RegisterPage() {
               <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white shadow-md shadow-indigo-600/25">
                 <FileText className="h-4 w-4" />
               </div>
+
               <span className="text-xl font-bold tracking-tight text-white">
                 Smart<span className="text-indigo-400">CV</span>
               </span>
             </Link>
+
             <span className="rounded-full border border-indigo-500/30 bg-indigo-500/10 px-2.5 py-1 text-[11px] font-medium text-indigo-300">
               Get Started Free
             </span>
@@ -104,6 +117,7 @@ export default function RegisterPage() {
           <h2 className="text-2xl font-bold tracking-tight text-white">
             Create your account
           </h2>
+
           <p className="mt-1.5 text-sm text-slate-400">
             Start building job-ready resumes, tailored cover letters, and an
             organized application pipeline.
@@ -130,8 +144,10 @@ export default function RegisterPage() {
               >
                 Full Name
               </label>
+
               <div className="relative">
                 <User className="pointer-events-none absolute top-1/2 left-3.5 z-20 h-4 w-4 -translate-y-1/2 text-slate-400" />
+
                 <input
                   id="register-name"
                   type="text"
@@ -141,6 +157,7 @@ export default function RegisterPage() {
                   className={inputClassName}
                 />
               </div>
+
               {errors.name && (
                 <p className="mt-1.5 text-xs font-medium text-rose-400">
                   {errors.name.message}
@@ -155,8 +172,10 @@ export default function RegisterPage() {
               >
                 Email Address
               </label>
+
               <div className="relative">
                 <Mail className="pointer-events-none absolute top-1/2 left-3.5 z-20 h-4 w-4 -translate-y-1/2 text-slate-400" />
+
                 <input
                   id="register-email"
                   type="email"
@@ -166,6 +185,7 @@ export default function RegisterPage() {
                   className={inputClassName}
                 />
               </div>
+
               {errors.email && (
                 <p className="mt-1.5 text-xs font-medium text-rose-400">
                   {errors.email.message}
@@ -180,8 +200,10 @@ export default function RegisterPage() {
               >
                 Password
               </label>
+
               <div className="relative">
                 <Lock className="pointer-events-none absolute top-1/2 left-3.5 z-20 h-4 w-4 -translate-y-1/2 text-slate-400" />
+
                 <input
                   id="register-password"
                   type="password"
@@ -191,6 +213,7 @@ export default function RegisterPage() {
                   className={inputClassName}
                 />
               </div>
+
               {errors.password && (
                 <p className="mt-1.5 text-xs font-medium text-rose-400">
                   {errors.password.message}
@@ -200,24 +223,25 @@ export default function RegisterPage() {
 
             <button
               type="submit"
-              disabled={status === "loading"}
+              disabled={isSubmitting}
               className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 py-2.5 text-sm font-semibold text-white shadow-lg shadow-indigo-600/25 transition duration-150 hover:from-indigo-500 hover:to-violet-500 focus:ring-2 focus:ring-indigo-500/40 focus:outline-none active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
             >
               <UserPlus className="h-4 w-4" />
-              {status === "loading" ? "Creating account..." : "Create Account"}
+              {isSubmitting ? "Creating account..." : "Create Account"}
             </button>
           </form>
 
-          {/* Compact Value Reassurance */}
           <div className="mt-5 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-[11px] text-slate-400">
             <span className="inline-flex items-center gap-1">
               <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
               ATS Resume Builder
             </span>
+
             <span className="inline-flex items-center gap-1">
               <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
               Cover Letter Studio
             </span>
+
             <span className="inline-flex items-center gap-1">
               <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
               Job Tracker

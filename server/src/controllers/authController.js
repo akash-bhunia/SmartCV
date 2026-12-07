@@ -32,14 +32,33 @@ const ALLOWED_TEMPLATES = [
   "Elegant",
 ];
 
+const cookieOptions = {
+  httpOnly: true,
+  secure: env.nodeEnv === "production",
+  sameSite: env.nodeEnv === "production" ? "none" : "lax",
+  path: "/",
+};
+
+const attachTokenCookie = (res, token) => {
+  // No maxAge or expires: this is a browser-session cookie.
+  res.cookie("smartcv_token", token, cookieOptions);
+};
+
+const clearTokenCookie = (res) => {
+  res.clearCookie("smartcv_token", cookieOptions);
+};
+
 const normalizeUrlField = (rawValue, fieldLabel) => {
   if (typeof rawValue !== "string") {
     throw new AppError(`${fieldLabel} must be a valid URL string`, 400);
   }
+
   const trimmed = rawValue.trim();
+
   if (!trimmed) {
     return "";
   }
+
   if (trimmed.length > 250) {
     throw new AppError(`${fieldLabel} cannot exceed 250 characters`, 400);
   }
@@ -50,34 +69,28 @@ const normalizeUrlField = (rawValue, fieldLabel) => {
 
   try {
     const parsed = new URL(withProtocol);
+
     if (!["http:", "https:"].includes(parsed.protocol)) {
       throw new Error("Invalid protocol");
     }
+
     return parsed.toString();
   } catch {
     throw new AppError(`Please enter a valid ${fieldLabel} URL`, 400);
   }
 };
 
-const attachTokenCookie = (res, token) => {
-  res.cookie("smartcv_token", token, {
-    httpOnly: true,
-    secure: env.nodeEnv === "production",
-    sameSite: env.nodeEnv === "production" ? "none" : "lax",
-    maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
-  });
-};
-
 export const register = async (req, res, next) => {
   try {
     const cleanData = validateRegisterPayload(req.body);
     const { user, token } = await registerUser(cleanData);
+
     attachTokenCookie(res, token);
 
     res.status(201).json({
       success: true,
       message: "Account created successfully",
-      data: { user, token },
+      data: { user },
     });
   } catch (error) {
     next(error);
@@ -88,12 +101,13 @@ export const login = async (req, res, next) => {
   try {
     const cleanData = validateLoginPayload(req.body);
     const { user, token } = await loginUser(cleanData);
+
     attachTokenCookie(res, token);
 
     res.status(200).json({
       success: true,
       message: "Logged in successfully",
-      data: { user, token },
+      data: { user },
     });
   } catch (error) {
     next(error);
@@ -101,11 +115,7 @@ export const login = async (req, res, next) => {
 };
 
 export const logout = (req, res) => {
-  res.clearCookie("smartcv_token", {
-    httpOnly: true,
-    secure: env.nodeEnv === "production",
-    sameSite: env.nodeEnv === "production" ? "none" : "lax",
-  });
+  clearTokenCookie(res);
 
   res.status(200).json({
     success: true,
@@ -116,6 +126,7 @@ export const logout = (req, res) => {
 export const getMe = async (req, res, next) => {
   try {
     const user = await getCurrentUser(req.user._id);
+
     res.status(200).json({
       success: true,
       data: { user },
@@ -146,12 +157,13 @@ export const resetPassword = async (req, res, next) => {
   try {
     const cleanData = validateResetPasswordPayload(req.body);
     const { user, token } = await resetUserPassword(cleanData);
+
     attachTokenCookie(res, token);
 
     res.status(200).json({
       success: true,
       message: "Password reset successful",
-      data: { user, token },
+      data: { user },
     });
   } catch (error) {
     next(error);
@@ -184,6 +196,7 @@ export const updateProfile = async (req, res, next) => {
       ) {
         throw new AppError("Name must be between 2 and 80 characters", 400);
       }
+
       updates.name = name.trim();
     }
 
@@ -191,10 +204,13 @@ export const updateProfile = async (req, res, next) => {
       if (typeof email !== "string") {
         throw new AppError("Please provide a valid email address", 400);
       }
+
       const normalizedEmail = email.trim().toLowerCase();
+
       if (!EMAIL_REGEX.test(normalizedEmail) || normalizedEmail.length > 160) {
         throw new AppError("Please provide a valid email address", 400);
       }
+
       updates.email = normalizedEmail;
     }
 
@@ -202,6 +218,7 @@ export const updateProfile = async (req, res, next) => {
       if (typeof headline !== "string" || headline.trim().length > 120) {
         throw new AppError("Headline cannot exceed 120 characters", 400);
       }
+
       updates.headline = headline.trim();
     }
 
@@ -209,6 +226,7 @@ export const updateProfile = async (req, res, next) => {
       if (typeof bio !== "string" || bio.trim().length > 400) {
         throw new AppError("Bio cannot exceed 400 characters", 400);
       }
+
       updates.bio = bio.trim();
     }
 
@@ -216,10 +234,13 @@ export const updateProfile = async (req, res, next) => {
       if (typeof phone !== "string") {
         throw new AppError("Phone number must be text", 400);
       }
+
       const trimmedPhone = phone.trim();
+
       if (trimmedPhone && !PHONE_REGEX.test(trimmedPhone)) {
         throw new AppError("Please provide a valid phone number", 400);
       }
+
       updates.phone = trimmedPhone;
     }
 
@@ -227,6 +248,7 @@ export const updateProfile = async (req, res, next) => {
       if (typeof location !== "string" || location.trim().length > 120) {
         throw new AppError("Location cannot exceed 120 characters", 400);
       }
+
       updates.location = location.trim();
     }
 
@@ -246,7 +268,9 @@ export const updateProfile = async (req, res, next) => {
       if (typeof avatar !== "string") {
         throw new AppError("Invalid profile photo payload", 400);
       }
+
       const trimmedAvatar = avatar.trim();
+
       if (!trimmedAvatar) {
         updates.avatar = "";
       } else {
@@ -259,6 +283,7 @@ export const updateProfile = async (req, res, next) => {
             400,
           );
         }
+
         updates.avatar = trimmedAvatar;
       }
     }
@@ -278,6 +303,7 @@ export const updateProfile = async (req, res, next) => {
         if (!ALLOWED_TEMPLATES.includes(preferences.defaultTemplate)) {
           throw new AppError("Invalid default template selected", 400);
         }
+
         cleanPrefs.defaultTemplate = preferences.defaultTemplate;
       }
 
@@ -291,6 +317,7 @@ export const updateProfile = async (req, res, next) => {
             400,
           );
         }
+
         cleanPrefs.defaultTargetRole =
           preferences.defaultTargetRole.trim() || "Software Developer";
       }
@@ -299,6 +326,7 @@ export const updateProfile = async (req, res, next) => {
         if (typeof preferences.autoFillProfile !== "boolean") {
           throw new AppError("autoFillProfile must be a boolean value", 400);
         }
+
         cleanPrefs.autoFillProfile = preferences.autoFillProfile;
       }
 

@@ -99,8 +99,8 @@ const BENEFITS = [
 ];
 
 export default function LandingPage() {
-  const { user } = useSelector((state) => state.auth);
-  const isAuthenticated = Boolean(user);
+  const { user, initialized } = useSelector((state) => state.auth);
+  const isAuthenticated = initialized && Boolean(user);
 
   return (
     <div className="min-h-screen w-full overflow-x-hidden bg-[#060a14] text-slate-100">
@@ -119,7 +119,6 @@ export default function LandingPage() {
           />
 
           <div className="relative z-10 mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:gap-10 lg:px-8">
-            {/* Hero Copy + CTAs */}
             <div className="lg:col-span-6">
               <div className="inline-flex items-center gap-2 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-3.5 py-1 text-xs font-medium text-indigo-300">
                 <Sparkles className="h-3.5 w-3.5" />
@@ -136,7 +135,6 @@ export default function LandingPage() {
                 applications in one place.
               </p>
 
-              {/* Primary CTA Row */}
               <div className="mt-8 flex flex-wrap items-center gap-3.5">
                 {isAuthenticated ? (
                   <Link
@@ -171,7 +169,6 @@ export default function LandingPage() {
                 </a>
               </div>
 
-              {/* Quick Highlights */}
               <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-slate-800/80 pt-6 text-xs text-slate-400 sm:text-sm">
                 <span className="inline-flex items-center gap-1.5">
                   <CheckCircle2 className="h-4 w-4 text-emerald-400" />
@@ -188,7 +185,6 @@ export default function LandingPage() {
               </div>
             </div>
 
-            {/* Hero Product / Dashboard Preview */}
             <div className="lg:col-span-6">
               <div className="rounded-2xl border border-slate-800 bg-gradient-to-b from-slate-900/95 to-[#0b1122] p-5 shadow-2xl shadow-black/50 sm:p-6">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-4">
@@ -207,7 +203,6 @@ export default function LandingPage() {
                 </div>
 
                 <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-12">
-                  {/* Resume & Cover Letter Preview */}
                   <div className="rounded-xl border border-slate-800/90 bg-slate-950/75 p-4 sm:col-span-7">
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-semibold text-white">
@@ -252,7 +247,6 @@ export default function LandingPage() {
                     </div>
                   </div>
 
-                  {/* Application Pipeline Preview */}
                   <div className="flex flex-col justify-between rounded-xl border border-slate-800/90 bg-slate-950/75 p-4 sm:col-span-5">
                     <div>
                       <div className="flex items-center justify-between">
@@ -381,7 +375,6 @@ export default function LandingPage() {
               ))}
             </div>
 
-            {/* Product Benefits */}
             <div className="mt-16">
               <h3 className="text-xl font-bold tracking-tight text-white sm:text-2xl">
                 Why candidates use SmartCV

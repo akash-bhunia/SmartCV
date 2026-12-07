@@ -1,10 +1,9 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import { authService } from "../../services/authService";
 
-const persistSession = ({ user, token }) => {
-  if (token) {
-    localStorage.setItem("smartcv_token", token);
-  }
+// Authentication is handled by the server's HttpOnly cookie.
+const persistSession = ({ user }) => {
+  localStorage.removeItem("smartcv_token");
   return user;
 };
 
@@ -45,7 +44,6 @@ export const fetchCurrentUserThunk = createAsyncThunk(
     try {
       return await authService.getMe();
     } catch (err) {
-      // An older request must not clear a newer account's token.
       const authState = getState().auth;
 
       if (isRequestFromCurrentSession(authState, requestId)) {
@@ -81,8 +79,6 @@ const initialState = {
   status: "idle",
   initialized: false,
   error: null,
-
-  // Tracks account changes and pending API requests.
   sessionVersion: 0,
   activeRequests: {},
 };
@@ -100,8 +96,8 @@ const authSlice = createSlice({
       state.user = persistSession(action.payload);
       state.status = "succeeded";
       state.error = null;
+      state.initialized = true;
 
-      // Password-reset session is a new authenticated session.
       state.sessionVersion += 1;
       state.activeRequests = {};
     },
@@ -111,38 +107,50 @@ const authSlice = createSlice({
     builder
       // Register
       .addCase(registerThunk.pending, (state) => {
+        state.user = null;
         state.status = "loading";
         state.error = null;
+        state.sessionVersion += 1;
+        state.activeRequests = {};
       })
       .addCase(registerThunk.fulfilled, (state, action) => {
         state.status = "succeeded";
         state.user = action.payload;
         state.error = null;
+        state.initialized = true;
 
         state.sessionVersion += 1;
         state.activeRequests = {};
       })
       .addCase(registerThunk.rejected, (state, action) => {
         state.status = "failed";
+        state.user = null;
         state.error = action.payload;
+        state.initialized = true;
       })
 
       // Login
       .addCase(loginThunk.pending, (state) => {
+        state.user = null;
         state.status = "loading";
         state.error = null;
+        state.sessionVersion += 1;
+        state.activeRequests = {};
       })
       .addCase(loginThunk.fulfilled, (state, action) => {
         state.status = "succeeded";
         state.user = action.payload;
         state.error = null;
+        state.initialized = true;
 
         state.sessionVersion += 1;
         state.activeRequests = {};
       })
       .addCase(loginThunk.rejected, (state, action) => {
         state.status = "failed";
+        state.user = null;
         state.error = action.payload;
+        state.initialized = true;
       })
 
       // Fetch Current User
@@ -191,7 +199,7 @@ const authSlice = createSlice({
         state.error = action.payload;
       })
 
-      // Logout: invalidate the old session immediately.
+      // Logout
       .addCase(logoutThunk.pending, (state) => {
         state.user = null;
         state.status = "idle";
@@ -204,15 +212,16 @@ const authSlice = createSlice({
         state.user = null;
         state.status = "idle";
         state.error = null;
+        state.initialized = true;
       })
       .addCase(logoutThunk.rejected, (state) => {
-        // Local logout must remain effective even if the server request fails.
         state.user = null;
         state.status = "idle";
         state.error = null;
+        state.initialized = true;
       })
 
-      // Track all Redux Toolkit async requests.
+      // Track async requests
       .addMatcher(
         (action) =>
           Boolean(action.meta?.requestId) && action.type.endsWith("/pending"),

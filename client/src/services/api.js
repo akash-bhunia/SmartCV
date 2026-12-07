@@ -11,14 +11,6 @@ const api = axios.create({
   },
 });
 
-api.interceptors.request.use((config) => {
-  const token = localStorage.getItem("smartcv_token");
-  if (token && !config.headers.Authorization) {
-    config.headers.Authorization = `Bearer ${token}`;
-  }
-  return config;
-});
-
 api.interceptors.response.use(
   (response) => response,
   (error) => {
@@ -26,6 +18,7 @@ api.interceptors.response.use(
       error.response?.data?.message ||
       error.message ||
       "Something went wrong. Please try again.";
+
     return Promise.reject(new Error(message));
   },
 );
