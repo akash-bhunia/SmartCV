@@ -1,10 +1,18 @@
 ﻿# SmartCV – AI-Powered Resume Builder 🚀
 
-\<p align="center"> \<strong>Your Smart Career Companion\</strong> \</p>
+<p align="center">
+  <strong>Your Smart Career Companion</strong>
+</p>
 
-\<p align="center"> An AI-powered career development platform to build professional resumes, optimize ATS compatibility, generate personalized cover letters, track job applications, and prepare for interviews. \</p>
+<p align="center">
+  An AI-powered career development platform to build professional resumes, optimize ATS compatibility, generate personalized cover letters, track job applications, and prepare for interviews.
+</p>
 
-\<p align="center"> \<a href="[https://smartcv-1-nam5.onrender.com](https://smartcv-1-nam5.onrender.com)">\<strong>🌐 Live Demo\</strong>\</a> \&nbsp; • \&nbsp; \<a href="[https://github.com/akash-bhunia/SmartCV](https://github.com/akash-bhunia/SmartCV)">\<strong>📂 GitHub Repository\</strong>\</a> \</p>
+<p align="center">
+  <a href="https://smartcv-1-nam5.onrender.com"><strong>🌐 Live Demo</strong></a>
+  •
+  <a href="https://github.com/akash-bhunia/SmartCV"><strong>📂 GitHub Repository</strong></a>
+</p>
 
 ---
 
@@ -143,9 +151,6 @@ Make sure you have installed:
 
 ```bash
 git clone https://github.com/akash-bhunia/SmartCV.git
-```
-
-```bash
 cd SmartCV
 ```
 
@@ -193,14 +198,9 @@ Open the local URL displayed by Vite in your browser.
 
 ## 🌐 Live Deployment
 
-**Live Application:**
-[https://smartcv-1-nam5.onrender.com](https://smartcv-1-nam5.onrender.com)
-
-**Backend API:**
-[https://smartcv-51i7.onrender.com](https://smartcv-51i7.onrender.com)
-
-**GitHub Repository:**
-[https://github.com/akash-bhunia/SmartCV](https://github.com/akash-bhunia/SmartCV)
+- **Live Application:** https://smartcv-1-nam5.onrender.com
+- **Backend API:** https://smartcv-51i7.onrender.com
+- **GitHub Repository:** https://github.com/akash-bhunia/SmartCV
 
 ## 🔒 Security & Privacy
 
@@ -234,11 +234,15 @@ The primary goal of SmartCV is to make career preparation easier and more access
 
 Software Developer | Full-Stack Developer
 
-- GitHub: [https://github.com/akash-bhunia](https://github.com/akash-bhunia)
-- LinkedIn: [https://www.linkedin.com/in/akash-bhunia-14834428b/](https://www.linkedin.com/in/akash-bhunia-14834428b/)
+- **GitHub:** https://github.com/akash-bhunia
+- **LinkedIn:** https://www.linkedin.com/in/akash-bhunia-14834428b/
 
 ---
 
-\<p align="center"> \<strong>Built with ❤️ by Akash Bhunia\</strong> \</p>
+<p align="center">
+  <strong>Built with ❤️ by Akash Bhunia</strong>
+</p>
 
-\<p align="center"> SmartCV – Build Better Resumes. Apply Smarter. Grow Faster. 🚀 \</p>
+<p align="center">
+  SmartCV – Build Better Resumes. Apply Smarter. Grow Faster. 🚀
+</p>
